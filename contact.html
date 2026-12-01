@@ -142,13 +142,20 @@
 	<script>
 	const ACCESS_KEY = '8472f82a-6f14-4cdf-980f-adf814836660';
 
+	// Dropdown options. The key is what goes in the link: contact.html?app=KEY
 	const APPS = {
+		general:        'General query',
+		scientificcalc: 'Scientific Calculator (web app & Edge extension)',
 		wordlens:       'WordLens (Edge extension)',
-		scientificcalc: 'Scientific Calculator (Edge extension)',
-		other:          'Something else'
+		tools:          'Tools (tools.shahadatparvez.com)',
+		games:          'Games (games.shahadatparvez.com)',
+		learn:          'Learn (learn.shahadatparvez.com)'
 	};
 
-	// 3. Name shown as the sender in the notification email.
+	// Option selected when the link has no (or an unknown) ?app= value.
+	const DEFAULT_APP = 'general';
+
+	// Name shown as the sender in the notification email.
 	const FROM_NAME = 'Website contact form';
 
 	/* ═══════════════════════════════════════════════════════════════════════════
@@ -161,15 +168,16 @@
 		const form = $('form'), done = $('done'), banner = $('banner'), sendBtn = $('send');
 		const opened = Date.now();
 
-		// Fill the dropdown and pre-select the app from the link (?app=wordlens).
+		// Fill the dropdown and pre-select the app from the link (?app=scientificcalc).
 		const keys = Object.keys(APPS);
 		keys.forEach((k) => {
 			const o = document.createElement('option');
 			o.value = k; o.textContent = APPS[k];
 			$('app').appendChild(o);
 		});
-		const wanted = (new URLSearchParams(location.search).get('app') || '').toLowerCase();
-		$('app').value = keys.includes(wanted) ? wanted : keys[0];
+		const wanted = (new URLSearchParams(location.search).get('app') || '').trim().toLowerCase();
+		const initialApp = keys.includes(wanted) ? wanted : DEFAULT_APP;
+		$('app').value = initialApp;
 
 		function setError(field, msg) {
 			const el = $('err-' + field), input = $(field);
@@ -224,7 +232,7 @@
 				const data = await res.json().catch(() => ({}));
 				if (res.ok && data.success) {
 					form.hidden = true; done.hidden = false; $('again').focus();
-					form.reset(); $('app').value = keys.includes(wanted) ? wanted : keys[0];
+					form.reset(); $('app').value = initialApp;
 				} else {
 					showBanner((data && data.message) ? 'The message could not be sent: ' + data.message : 'The message could not be sent. Please try again later.');
 				}
